@@ -1,0 +1,6 @@
+dist/
+coverage/
+.npm-cache/
+package-lock.json
+LICENSE
+THIRD_PARTY_NOTICES.md
