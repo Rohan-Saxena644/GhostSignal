@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "check-gstp-after-save",
+      "trigger": "PostFileSave",
+      "matcher": "(src/lib/protocol/.*\\.ts|tests/protocol\\.(node|test)\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "npm run test:protocol-native && npm test -- tests/protocol.test.ts"
+      }
+    }
+  ]
+}

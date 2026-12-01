@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "check-modem-after-save",
+      "trigger": "PostFileSave",
+      "matcher": "(src/lib/(modem|audio)/.*\\.ts|public/mic-capture\\.js|tests/modem\\.test\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "npm run lint && npm run typecheck && npm test -- tests/modem.test.ts"
+      }
+    }
+  ]
+}
