@@ -125,6 +125,13 @@ summary { cursor: pointer; }
 .checkline { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
 .checkline input { accent-color: var(--green); }
 .cache-status { color: var(--cyan); }
+.scope-foot { flex-wrap: wrap; }
+.table-scroll { margin-top: 14px; overflow: auto; }
+.channel-results { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.channel-results th, .channel-results td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; white-space: nowrap; }
+.channel-results th { color: var(--muted); }
+.channel-results td:first-child, .channel-results th:first-child { padding-left: 0; }
+.decode-match { color: var(--green); }
 @media (max-width: 680px) {
   nav { gap: 8px 14px; flex-wrap: wrap; }
   .message-fields > div { grid-template-columns: 1fr; gap: 0; }

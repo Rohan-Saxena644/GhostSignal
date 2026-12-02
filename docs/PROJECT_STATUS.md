@@ -1,5 +1,13 @@
 # Project status
 
+## Phase 4 — Diagnostics implemented, physical checks deferred
+
+- Added a live digital peak level indicator and a cancellable software PCM test with JSON export. The 16-case matrix covers both audible profiles, 17- and 96-byte messages, clean PCM, −30 dB gain, seeded noise at nominal 6 dB SNR, and +18 dB gain with hard clipping.
+- Firefox 160.0 ran all **16/16 exact matches** after the localhost origin was stopped. The clipping cases limited 21.6–29.0% of samples. At a 360 px viewport the report table stayed within the page width. Verified JSON export, cancellation with partial results, and zero microphone requests during PCM trials. These counts describe the fixed digital test matrix.
+- In Firefox with synthetic microphone input, **Start listening** made one capture request and showed the peak meter. **Stop listening** ended the track and removed the meter. The final build also passed the Phase 3 offline reload and EchoVault browser checks again.
+- Lint, TypeScript and the production build passed. Vitest passed **15/15**, the native protocol suite passed **7/7**, and the native product suite passed **4/4**.
+- The [channel trial worksheet](CHANNEL_TRIALS.md) covers same-device feedback, two-device DATA/ACK, offline handover and a missing-ACK control. The user will run physical checks at the end of the project. No physical results or Kiro work are recorded. See the [Kiro handoff](KIRO_USAGE.md) for the remaining Kiro tasks.
+
 ## Phase 3 — Product implemented and verified in Firefox, physical trial pending
 
 - Added equipment inspection and handover templates, application-level validation before ACK, and local receipts with payload size, fragment count and observed sender or receiver elapsed time when available.

@@ -58,3 +58,7 @@ npm run preview
 4. For a physical trial, disconnect both devices manually, open the handover template, and follow the device steps above. Keep sound enabled for DATA and ACK. Record the browser and hardware and whether each step actually worked.
 
 A device needs an initial online load and complete cache before offline reload. Service-worker testing must use the production build, not Vite dev. Updates activate after all tabs using the old build close. The browser can evict its cache or local data. This project does not establish internet reachability from the browser's online indicator.
+
+## Channel diagnostics
+
+The signal monitor displays digital peak level during playback or capture. **Diagnostics** runs 16 real ggwave software PCM trials across both profiles, two message lengths and four channel conditions. You can stop the run and export completed results as JSON. See the [channel trial worksheet](docs/CHANNEL_TRIALS.md) for the conditions and physical test procedure.

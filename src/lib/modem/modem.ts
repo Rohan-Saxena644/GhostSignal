@@ -113,12 +113,22 @@ export async function encodeBurst(frames: readonly string[], profile: Profile, s
   return samples;
 }
 
-export async function loopback(message: string, profile: Profile) {
+export async function loopback(
+  message: string,
+  profile: Profile,
+  options?: {
+    processSamples(samples: Float32Array): void;
+    signal: AbortSignal;
+  },
+) {
+  options?.signal.throwIfAborted();
   const module = await loadModem();
+  options?.signal.throwIfAborted();
   const encoder = new Modem(module);
   let decoder: Modem | undefined;
   try {
     const samples = encoder.encode(message, profile);
+    options?.processSamples(samples);
     decoder = new Modem(module);
     const silence = new Float32Array(1024);
     const decoded: string[] = [];
@@ -128,6 +138,10 @@ export async function loopback(message: string, profile: Profile) {
     };
     for (let i = 0; i < 4; i++) feed(silence);
     for (let offset = 0; offset < samples.length; offset += 1024) {
+      if (options && offset % 32768 === 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        options.signal.throwIfAborted();
+      }
       feed(samples.subarray(offset, offset + 1024));
     }
     for (let i = 0; i < 12; i++) feed(silence);

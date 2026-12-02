@@ -37,6 +37,8 @@ import {
 } from "./lib/storage/vault";
 import { MAX_WAV_BYTES } from "./lib/audio/wav";
 import { Waveform } from "./components/Waveform";
+import { Diagnostics, SignalLevel } from "./components/Diagnostics";
+import { runChannelTrials, type ChannelTrial } from "./lib/audio/channel-lab";
 import { listen, playMessage, type AudioSignal } from "./lib/audio/audio";
 import {
   loopback,
@@ -59,7 +61,7 @@ import {
 } from "./lib/protocol/session";
 import "./style.css";
 
-type Operation = "tx" | "rx" | "loop" | "wavIn" | "wavOut";
+type Operation = "tx" | "rx" | "loop" | "wavIn" | "wavOut" | "lab";
 type Capture = { audio: AudioSignal; settings: MediaTrackSettings };
 const speakerReady = typeof AudioContext !== "undefined";
 const localId = () =>
@@ -110,6 +112,8 @@ function App() {
   const [txStatus, setTxStatus] = useState("");
   const [rxStatus, setRxStatus] = useState("");
   const [loopStatus, setLoopStatus] = useState("");
+  const [trials, setTrials] = useState<ChannelTrial[]>([]);
+  const [labStopped, setLabStopped] = useState(false);
   const [error, setError] = useState<{
     operation: Operation;
     detail: string;
@@ -166,7 +170,13 @@ function App() {
     const { signal } = current;
     let sent: Receipt | undefined;
     try {
-      if (kind === "wavOut") {
+      if (kind === "lab") {
+        setTrials([]);
+        setLabStopped(false);
+        await runChannelTrials(signal, (trial) =>
+          setTrials((previous) => [...previous, trial]),
+        );
+      } else if (kind === "wavOut") {
         setCapsuleStatus("Encoding real modem audio…");
         const { id, wav } = await makeCapsule(message, profile, signal);
         download(
@@ -372,6 +382,7 @@ function App() {
         if (kind === "tx") setTxStatus("Transmission stopped.");
         if (kind === "rx") setRxStatus("Microphone stopped.");
         if (kind === "wavIn") setCapsuleStatus("WAV decoding stopped.");
+        if (kind === "lab") setLabStopped(true);
         if (sent && sent.status !== "delivered") sent.status = "cancelled";
       } else {
         const detail =
@@ -424,6 +435,7 @@ function App() {
             <a href="#vault">EchoVault</a>
             <a href="#capsules">Capsules</a>
             <a href="#dead-zone">Dead Zone</a>
+            <a href="#diagnostics">Diagnostics</a>
           </nav>
           <span className="header-status mono">
             <i className={signal ? "dot active" : "dot"} />
@@ -467,7 +479,11 @@ function App() {
             )}
           </div>
           <div className="scope-foot mono">
-            <span>Time domain</span>
+            {signal ? (
+              <SignalLevel key={source} signal={signal} />
+            ) : (
+              <span>Time domain</span>
+            )}
             <span>
               {signal
                 ? `${(signal.sampleRate / 1000).toFixed(1)} kHz sample rate`
@@ -817,6 +833,15 @@ function App() {
             </p>
           )}
         </section>
+        <Diagnostics
+          trials={trials}
+          running={operation === "lab"}
+          stopped={labStopped}
+          error={error?.operation === "lab" ? error.detail : undefined}
+          busy={operation !== null}
+          onRun={() => void run("lab")}
+          onStop={() => controller.current?.abort()}
+        />
       </main>
       <footer className="wrap">
         <span>
