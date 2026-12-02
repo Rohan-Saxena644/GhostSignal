@@ -62,3 +62,7 @@ A device needs an initial online load and complete cache before offline reload. 
 ## Channel diagnostics
 
 The signal monitor displays digital peak level during playback or capture. **Diagnostics** runs 16 real ggwave software PCM trials across both profiles, two message lengths and four channel conditions. You can stop the run and export completed results as JSON. See the [channel trial worksheet](docs/CHANNEL_TRIALS.md) for the conditions and physical test procedure.
+
+## Deployment
+
+See the [deployment guide](docs/DEPLOYMENT.md) for the GitHub Pages workflow, static hosting and HTTPS verification.

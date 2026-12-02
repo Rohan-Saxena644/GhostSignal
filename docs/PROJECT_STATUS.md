@@ -1,5 +1,13 @@
 # Project status
 
+## Phase 5 — Release artifacts verified, public release pending
+
+- Built the static release and verified the contents of `release/ghostsignal-static.zip`. The GitHub Pages workflow runs the full checks before packaging `dist/`. Lint, TypeScript, the production build and all **26** Vitest and native tests passed locally.
+- Firefox 160.0 ran the production build at a local HTTPS subpath with a development certificate accepted by the test browser. It confirmed a secure context, scoped service-worker control, offline reload after origin shutdown, real PCM and WAV decoding, EchoVault and diagnostics. The microphone lifecycle check used synthetic input.
+- Created a 43-second WebM clip from actual Firefox captures of the handover, sound capsule, offline reload, EchoVault and PCM diagnostics. The clip is the software portion of the demo. The [submission draft](SUBMISSION.md) includes judging instructions and the final edit plan.
+- The configured GitHub remote was readable over SSH. An anonymous repository API request and the prospective Pages endpoint returned HTTP 404. A repository administrator needs to configure public access and a Pages source before public release. Follow the [deployment guide](DEPLOYMENT.md).
+- Physical device outcomes, a final public YouTube video and a record of work performed in Kiro are pending. The [trial worksheet](CHANNEL_TRIALS.md) and [Kiro handoff](KIRO_USAGE.md) cover those remaining steps.
+
 ## Phase 4 — Diagnostics implemented, physical checks deferred
 
 - Added a live digital peak level indicator and a cancellable software PCM test with JSON export. The 16-case matrix covers both audible profiles, 17- and 96-byte messages, clean PCM, −30 dB gain, seeded noise at nominal 6 dB SNR, and +18 dB gain with hard clipping.
