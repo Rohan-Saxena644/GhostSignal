@@ -1,22 +1,31 @@
 # Project status
 
-## Phase 2 — GSTP source implemented, verification partially blocked
+## Phase 3 — Product implemented and verified in Firefox, physical trial pending
+
+- Added equipment inspection and handover templates, application-level validation before ACK, and local receipts with payload size, fragment count and observed sender or receiver elapsed time when available.
+- EchoVault implements IndexedDB inbox and sent history, detail, JSON/text export, deletion and clear. WAV capsules use the real ggwave PCM path and GSTP reconstruction. Digital imports have their own source label and never send an ACK.
+- Added a PWA manifest, scoped build-versioned cache with delayed update activation, an offline cache probe, and a Dead Zone handover guide that requires manual disconnection. No app or service was deployed.
+- Installed dependencies with Node 26.13.1 and npm 11.20.0 and generated `package-lock.json`. Lint, TypeScript and the production build passed. Vitest passed **13/13**, including real ggwave PCM tests, maximum-size GSTP reconstruction and a structured WAV round trip. The native protocol suite passed **7/7** using in-memory frames and the native product suite passed **4/4**, including a service-worker mock.
+- Real PCM loopback exposed premature ggwave end-marker detection on some 96-byte frames. Set the modem's marker threshold to 10 and added regression fixtures for both audible profiles. A targeted software probe decoded **513/513** maximum-length ASCII inputs on each profile at that threshold. Acoustic sensitivity is still unmeasured.
+- In a fresh Firefox 160.0 headless profile, loaded the production build at a localhost subpath and confirmed that its service worker controlled the page. After shutting down the origin and confirming a direct request failed, completed four normal reloads, decoded real ggwave PCM using cached assets and imported a structured handover WAV twice. Verified one IndexedDB receipt across reloads, inspected the JSON and text exports, and confirmed that individual deletion and clear persisted.
+- Same-device acoustic feedback, a physical two-device DATA/ACK handover with networking disabled, mobile PWA installation and browser service-worker updates remain untested. No audio device was exposed under `/dev/snd`. No Kiro session occurred. See the [Kiro handoff](KIRO_USAGE.md) and [README verification steps](../README.md).
+
+## Phase 2 — GSTP implemented, software verification completed during Phase 3
 
 - Added the [GSTP v1 wire specification](PROTOCOL.md), indexed fragmentation, bounded reassembly, duplicate suppression, and whole-message integrity using truncated SHA-256.
 - The default console mode now exchanges an acoustic ACK after an explicit end marker and receiver turnaround. The sender retries the complete message at most twice. The raw modem mode remains available.
 - Ran `npm run test:protocol-native` with Node 26.13.1. **7/7 passed**, covering all 224 allowed payload sizes, reorder and duplicates, quotas and expiry, ACK matching and loss, integrity rejection and recovery, bounded retry, and cancellation. Link tests used in-memory frames. They exercised neither ggwave nor audio hardware.
-- Added fast-check properties and a full-size GSTP test using the actual ggwave WASM. The install retry still failed with `ENOTFOUND registry.npmjs.org`. Lint, TypeScript, Vitest and the build were attempted and blocked by missing dependencies. There is still no generated npm lockfile.
-- Browser verification, real WASM loopback and two-device DATA/ACK trials remain pending. Timing and channel behavior are unmeasured. No Kiro session occurred. See the [Kiro handoff](KIRO_USAGE.md) for the next substantive review and test tasks.
-- Phase 3 requires separate authorization.
+- Added fast-check properties and a full-size GSTP test using the actual ggwave WASM. The Phase 2 install retry failed with `ENOTFOUND registry.npmjs.org`. The Phase 3 verification above records the later successful install and checks.
+- Two-device DATA/ACK delivery and acoustic channel timing remain unmeasured. See the [Kiro handoff](KIRO_USAGE.md) for the protocol review and device tasks.
 
-## Phase 1 — Source implemented, verification partially blocked
+## Phase 1 — Modem implemented, software verification completed during Phase 3
 
 - Empty Git repository at start. Added React, strict TypeScript, Vite, Tailwind, ESLint, Prettier and Vitest configuration. The static console has speaker playback, AudioWorklet capture, a live time-domain monitor and a separate software loopback control.
 - The real modem adapter targets Georgi Gerganov's pinned `ggwave@0.4.0` npm distribution. It uses variable-length frames, 48 kHz float PCM for playback, the capture context's reported rate for decoding, and two audible transmit profiles. The app caps text at 96 UTF-8 bytes. This is an app bound, not a measured physical-channel maximum.
 - Playback completion means audio playback ended. Receive UI displays plain text only after a modem decode. Capture is muted on the output path and releases tracks and the modem when stopped. Messages are volatile. The production build is configured to include third-party notices.
 - Kiro steering, a draft modem spec, a scoped hook and a substantive verification handoff are in the root workspace. No Kiro session occurred.
 
-### Observed verification
+### Observed verification during Phase 1
 
 | Check | Actual result |
 | --- | --- |
@@ -27,14 +36,6 @@
 | WASM initialization, encode, decode, software loopback | Real-modem tests are written but unrun. Dependency installation is required. |
 | Browser and physical testing | Pending. No audio hardware device was exposed under `/dev/snd` in the managed shell. No speaker-to-microphone transfer or browser compatibility was claimed. |
 
-From a network-enabled terminal, run `npm install`, then the four checks and the device procedure in [README](../README.md). Commit the resulting lockfile and root `.kiro` files. Git metadata was read-only in the managed session and no remote was configured. Record the precise browser/device combinations and counts of attempts and matches.
-
-## Pending roadmap
-
-| Phase | Scope |
-| --- | --- |
-| 3 | Structured records, EchoVault, WAV capsules, receipts, verified offline reload and the Dead Zone. |
-| 4 | Diagnostics, controlled channel experiments, measured hardware trials and polish. |
-| 5 | HTTPS deployment, documentation, demonstration video and competition submission materials. |
+For physical verification, follow the device procedure in [README](../README.md). Record the precise browser and device combinations and counts of attempts and matches.
 
 The official [Kiroween rules](https://kiroween.devpost.com/rules) list December 4, 2026 at 2:00 p.m. Pacific time as the submission cutoff (December 5, 3:30 a.m. IST). Review them again before submission.

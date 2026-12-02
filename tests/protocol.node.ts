@@ -122,8 +122,8 @@ test("a lost ACK is recovered by retry without redisplaying the message", async 
   let acks = 0;
   const lossy: Link = {
     ...links.receiver,
-    async play(frames, signal) {
-      if (++acks > 1) await links.receiver.play(frames, signal);
+    async play(frames) {
+      if (++acks > 1) await links.receiver.play(frames);
     },
   };
   const states: SenderState[] = [];

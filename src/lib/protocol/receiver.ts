@@ -9,6 +9,7 @@ type Active = {
   count: number;
   fragments: Map<number, Uint8Array>;
   expires: number;
+  started: number;
   verifying: boolean;
 };
 
@@ -16,16 +17,22 @@ type Completed = { digest: string; expires: number };
 export type Reception =
   | { kind: "progress"; received: number; total: number }
   | { kind: "invalid" }
-  | { kind: "complete"; id: string; ack: string; message?: string };
+  | { kind: "complete"; id: string; ack: string; message?: string; receipt: ReceiveReceipt };
+
+export type ReceiveReceipt = { bytes: number; fragments: number; durationMs: number };
+type Verified = Completed & { receipt: ReceiveReceipt };
 
 export class Receiver {
   private readonly active = new Map<string, Active>();
-  private readonly completed = new Map<string, Completed>();
+  private readonly completed = new Map<string, Verified>();
 
   private readonly now: () => number;
 
-  constructor(now = () => performance.now()) {
+  private readonly validate: (message: string) => boolean;
+
+  constructor(now = () => performance.now(), validate: (message: string) => boolean = () => true) {
     this.now = now;
+    this.validate = validate;
   }
 
   discardIncomplete() {
@@ -42,7 +49,7 @@ export class Receiver {
     const done = this.completed.get(frame.id);
     if (done) {
       if (frame.kind === "end" && done.digest === frame.digest) {
-        return { kind: "complete", id: frame.id, ack: encodeFrame({ ...frame, kind: "ack" }) };
+        return { kind: "complete", id: frame.id, receipt: done.receipt, ack: encodeFrame({ ...frame, kind: "ack" }) };
       }
       return;
     }
@@ -54,7 +61,7 @@ export class Receiver {
         if (this.active.size >= ACTIVE_LIMIT) return;
         entry = {
           length: frame.length, count: frame.count, fragments: new Map(),
-          expires: now + TRANSFER_TTL_MS, verifying: false,
+          expires: now + TRANSFER_TTL_MS, started: now, verifying: false,
         };
         this.active.set(frame.id, entry);
       }
@@ -82,13 +89,14 @@ export class Receiver {
       if (retained) this.active.delete(frame.id);
     }
     if (!retained || this.now() >= entry.expires) return;
-    if (message === undefined) return { kind: "invalid" };
+    if (message === undefined || !this.validate(message)) return { kind: "invalid" };
 
     if (this.completed.size >= COMPLETE_LIMIT) {
       const oldest = this.completed.keys().next().value;
       if (oldest !== undefined) this.completed.delete(oldest);
     }
-    this.completed.set(frame.id, { digest: frame.digest, expires: this.now() + TRANSFER_TTL_MS });
-    return { kind: "complete", id: frame.id, message, ack: encodeFrame({ ...frame, kind: "ack" }) };
+    const receipt = { bytes: entry.length, fragments: entry.count, durationMs: this.now() - entry.started };
+    this.completed.set(frame.id, { digest: frame.digest, expires: this.now() + TRANSFER_TTL_MS, receipt });
+    return { kind: "complete", id: frame.id, message, receipt, ack: encodeFrame({ ...frame, kind: "ack" }) };
   }
 }

@@ -1,6 +1,6 @@
 # GhostSignal
 
-GhostSignal resurrects acoustic modems for small nearby operational exchanges. Read [project status](docs/PROJECT_STATUS.md) before changing scope. Phases 1 and 2 were authorized. Obtain explicit user authorization before starting Phase 3.
+GhostSignal resurrects acoustic modems for small nearby operational exchanges. Read [project status](docs/PROJECT_STATUS.md) before changing scope. Phases 1–3 were authorized. Phase 4 requires separate authorization.
 
 - Use real ggwave samples and decoder output. Label software PCM loopback, same-device acoustic feedback, and two-device physical tests separately.
 - Keep the React UI, Web Audio resources, modem binding and GSTP protocol separate. Validate UTF-8 byte lengths and treat decoded data as untrusted. Keep microphone use explicit, visible and stoppable.

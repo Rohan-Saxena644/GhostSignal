@@ -13,6 +13,7 @@ export default [
     plugins: { "react-hooks": hooks },
     rules: hooks.configs.recommended.rules,
   },
+  { files: ["build/offline-worker.js"], languageOptions: { globals: globals.serviceworker } },
   {
     files: ["public/mic-capture.js"],
     languageOptions: {

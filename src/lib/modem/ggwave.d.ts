@@ -4,6 +4,7 @@ declare module "ggwave" {
     payloadLength: number;
     sampleRateInp: number;
     sampleRateOut: number;
+    soundMarkerThreshold: number;
     sampleFormatInp: EnumValue;
     sampleFormatOut: EnumValue;
   }

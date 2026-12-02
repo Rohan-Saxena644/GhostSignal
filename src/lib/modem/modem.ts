@@ -40,6 +40,8 @@ export class Modem {
     parameters.payloadLength = -1;
     parameters.sampleRateInp = sampleRate;
     parameters.sampleRateOut = MODEM_SAMPLE_RATE;
+    // Require greater spectral contrast so data tones do not look like end markers.
+    parameters.soundMarkerThreshold = 10;
     parameters.sampleFormatInp = module.SampleFormat.GGWAVE_SAMPLE_FORMAT_F32;
     parameters.sampleFormatOut = module.SampleFormat.GGWAVE_SAMPLE_FORMAT_F32;
     const instance = module.init(parameters);
@@ -88,6 +90,27 @@ export class Modem {
       this.module.free(instance);
     }
   }
+}
+
+export async function encodeBurst(frames: readonly string[], profile: Profile, signal: AbortSignal) {
+  if (!frames.length) throw new Error("No modem frames to encode.");
+  signal.throwIfAborted();
+  const modem = new Modem(await loadModem());
+  let chunks: Float32Array<ArrayBuffer>[];
+  try {
+    signal.throwIfAborted();
+    chunks = frames.map((frame) => modem.encode(frame, profile));
+  } finally {
+    modem.close();
+  }
+  const gap = MODEM_SAMPLE_RATE / 4;
+  const samples = new Float32Array(chunks.reduce((total, pcm) => total + pcm.length, (chunks.length - 1) * gap));
+  let offset = 0;
+  for (const pcm of chunks) {
+    samples.set(pcm, offset);
+    offset += pcm.length + gap;
+  }
+  return samples;
 }
 
 export async function loopback(message: string, profile: Profile) {
