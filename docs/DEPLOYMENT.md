@@ -18,7 +18,17 @@ The deployable folder is `dist/`. Serve its contents from an HTTPS origin. Keep 
 
 The [Pages workflow](../.github/workflows/pages.yml) verifies the source, builds the static site, and uploads only `dist/`. Its deploy job runs for the repository's default branch. Have a repository administrator enable **Settings → Pages → Build and deployment → Source → GitHub Actions**. Push the complete release source including the lockfile and root `.kiro` directory. In **Actions → Deploy GhostSignal to GitHub Pages**, run the workflow on the default branch and open the HTTPS URL shown by the deployment job. [GitHub Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
-For another host, deploy the contents of the generated `release/ghostsignal-static.zip` to that host's static web root. The archive includes the app and its runtime assets.
+## Package for another HTTPS host
+
+Run the production build first. Then run the commands below from the repository root.
+
+```sh
+mkdir -p release
+(cd dist && zip -q -r -FS ../release/ghostsignal-static.zip .)
+unzip -t release/ghostsignal-static.zip
+```
+
+The archive places `index.html` and `sw.js` at its root. The `-FS` option synchronizes the archive with `dist/` so assets removed by a rebuild are dropped from the ZIP. Extract it directly into the host's static web root.
 
 ## Verify the release URL
 
