@@ -16,7 +16,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:protocol-native": "node tests/protocol.node.ts"
+    "test:protocol-native": "node tests/protocol.node.ts",
+    "test:product-native": "node tests/product.node.ts"
   },
   "dependencies": {
     "ggwave": "0.4.0",

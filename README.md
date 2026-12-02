@@ -9,11 +9,11 @@ GhostSignal is a browser acoustic terminal for short text messages. It sends aud
 Use Node.js 20.19+ on the 20.x line or Node.js 22.12+. From the project folder:
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Once the first successful install generates the lockfile, commit it and use `npm ci` for reproducible installs. Open the localhost URL printed by Vite. For a production build run `npm run build`. The static output is in `dist/`.
+Open the localhost URL printed by Vite. For a production build run `npm run build`. The static output is in `dist/`.
 
 ```sh
 npm run lint
@@ -35,6 +35,34 @@ Use **Run loopback** to encode up to 96 bytes and decode its actual PCM in memor
 5. If needed, try **Audible · Normal**, a quieter room, and small volume changes at a comfortable level. Disable headphone routing if it prevents speaker output.
 6. Stop listening and check that the browser's microphone indicator clears. Record device models, browser versions, profile, volume, distance, conditions, and actual attempts and matches in [project status](docs/PROJECT_STATUS.md).
 
-Label a test using one device's speakers and its microphone as same-device acoustic feedback. A true two-device result requires both pieces of hardware. Chrome and Firefox desktop and a modern mobile browser are targets pending verification. This console does not cache itself for offline reload. Once all required assets are loaded, the sound path requires no network. Messages are audible and unauthenticated. Use harmless text.
+Label a test using one device's speakers and its microphone as same-device acoustic feedback. Record two-device trials separately. Firefox desktop has passed offline and digital WAV checks. Physical transfer results are pending. Once all required assets are cached, the sound path requires no network. Messages are audible and unauthenticated. Use harmless text.
 
 GhostSignal code is [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) and the [Kiro handoff](docs/KIRO_USAGE.md).
+
+## EchoVault and Sound Capsules
+
+Use the message-type selector to compose plain text, an equipment inspection or an operational handover. The byte counter includes the serialized fields. After an acoustic send or decode, EchoVault keeps local receipts in IndexedDB. Open a receipt for its content and status. Export as JSON or text, delete one receipt, or clear both folders. The receiver's elapsed time runs from first accepted fragment to local verification. The sender's elapsed time runs from transfer preparation to a matching ACK. The two devices do not synchronize clocks.
+
+**Download message WAV** converts the current GSTP message to modem audio. **Import WAV** accepts GhostSignal's mono, 48 kHz, 16-bit PCM format, up to 90 seconds. A successful import decodes audio samples through ggwave, verifies GSTP and adds the receipt to the inbox. That receipt is marked as a digital WAV decode and sends no acoustic ACK. Ambient microphone audio is not saved.
+
+## Test a production offline reload
+
+```sh
+npm run build
+npm run preview
+```
+
+1. Open the localhost preview and wait for **The Dead Zone** to say that app assets are cached. For a second device, serve the same production build over trusted HTTPS.
+2. Use the browser's offline setting or manually disconnect. Reload normally, without bypassing the service worker with a hard refresh. Confirm the shell opens and reports a complete cache.
+3. Run the raw software loopback to exercise the cached modem. Import a previously exported WAV, check EchoVault, reload, then verify the receipt is still there. Check that deleting or clearing receipts survives another reload.
+4. For a physical trial, disconnect both devices manually, open the handover template, and follow the device steps above. Keep sound enabled for DATA and ACK. Record the browser and hardware and whether each step actually worked.
+
+A device needs an initial online load and complete cache before offline reload. Service-worker testing must use the production build, not Vite dev. Updates activate after all tabs using the old build close. The browser can evict its cache or local data. This project does not establish internet reachability from the browser's online indicator.
+
+## Channel diagnostics
+
+The signal monitor displays digital peak level during playback or capture. **Diagnostics** runs 16 real ggwave software PCM trials across both profiles, two message lengths and four channel conditions. You can stop the run and export completed results as JSON. See the [channel trial worksheet](docs/CHANNEL_TRIALS.md) for the conditions and physical test procedure.
+
+## Deployment
+
+See the [deployment guide](docs/DEPLOYMENT.md) for the GitHub Pages workflow, static hosting and HTTPS verification.

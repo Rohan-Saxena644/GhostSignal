@@ -1,4 +1,4 @@
-import { loadModem, Modem, MODEM_SAMPLE_RATE, type Profile } from "../modem/modem";
+import { encodeBurst, loadModem, Modem, MODEM_SAMPLE_RATE, type Profile } from "../modem/modem";
 
 export interface AudioSignal {
   analyser: AnalyserNode;
@@ -46,25 +46,10 @@ async function playFrames(
   signal: AbortSignal,
   onPlaying: OnPlaying,
 ) {
+  const samples = await encodeBurst(frames, profile, signal);
   signal.throwIfAborted();
-  const modem = new Modem(await loadModem());
-  let chunks: Float32Array<ArrayBuffer>[];
-  try {
-    signal.throwIfAborted();
-    chunks = frames.map((frame) => modem.encode(frame, profile));
-  } finally {
-    modem.close();
-  }
-
-  // Silence separates modem frames and leaves the decoder time to settle.
-  const gap = MODEM_SAMPLE_RATE / 4;
-  const length = chunks.reduce((total, pcm) => total + pcm.length, (chunks.length - 1) * gap);
-  const buffer = context.createBuffer(1, length, MODEM_SAMPLE_RATE);
-  let offset = 0;
-  for (const pcm of chunks) {
-    buffer.copyToChannel(pcm, 0, offset);
-    offset += pcm.length + gap;
-  }
+  const buffer = context.createBuffer(1, samples.length, MODEM_SAMPLE_RATE);
+  buffer.copyToChannel(samples, 0);
   const source = context.createBufferSource();
   try {
     const gain = context.createGain();

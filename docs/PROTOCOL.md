@@ -12,7 +12,7 @@ All frames are ASCII `GS1.` followed by canonical, unpadded base64url. Offsets b
 | END | Type `02`, same 8-byte ID, 16-byte digest |
 | ACK | Type `03`, same 8-byte ID, 16-byte digest |
 
-The Phase 1 adapter accepts up to 96 ASCII bytes per modem input. After the four-byte prefix, 92 base64url characters hold 69 bytes. A 13-byte DATA header leaves **56 bytes** of fragment content. The envelope is the first 16 bytes of SHA-256 followed by 1–224 UTF-8 bytes, giving at most five DATA frames and one END frame per attempt. V1 treats the implicit application message type as text and rejects NUL, whitespace-only and invalid UTF-8 after assembly. Inspect [upstream limits and binding](https://github.com/ggerganov/ggwave/blob/master/include/ggwave/ggwave.h) separately from this smaller application budget. The pinned artifact's practical limit remains pending execution.
+The adapter accepts up to 96 ASCII bytes per modem input. After the four-byte prefix, 92 base64url characters hold 69 bytes. A 13-byte DATA header leaves **56 bytes** of fragment content. The envelope is the first 16 bytes of SHA-256 followed by 1–224 UTF-8 bytes, giving at most five DATA frames and one END frame per attempt. V1 treats the implicit application message type as text and rejects NUL, whitespace-only and invalid UTF-8 after assembly. Software PCM loopback has carried a full-size GSTP payload with the pinned modem. The physical channel limit remains unmeasured.
 
 ## Sequence and state
 
@@ -28,3 +28,13 @@ Sender transitions are preparing → transmitting → waiting → delivered, or 
 The receiver retains at most four active assemblies and 64 completed IDs. Each expires after 180 seconds, starting at first DATA or successful verification respectively. Oldest completed IDs are evicted at capacity. Cleanup of expired entries is lazy on input. Stopping reception drops incomplete assemblies while retaining IDs already verified in that mode. There is no persistent replay protection. Duplicate suppression is local to a console and subject to these bounds.
 
 The 128-bit truncated SHA-256 digest detects corruption but gives no confidentiality or sender authentication. Frames use ggwave's modem error correction, with whole-message validation above it. A device that knows the frames can forge messages or ACKs. The protocol assumes one active sender/receiver pair in hearing range. It has no channel reservation, collision arbitration, selective retransmission, or precise latency guarantees. Current timing values are engineering defaults pending physical testing.
+
+## Structured application payloads
+
+Phase 3 retains the GSTP v1 wire format. The application interprets the verified payload as plain text, except for the reserved prefix `GSREC1:` followed by a compact JSON tuple:
+
+- `[0, text]` escapes text that begins with the reserved prefix.
+- `[1, equipment, status, observation, followUp, timestamp?]` is an equipment inspection.
+- `[2, task, status, outstanding, next]` is an operational handover.
+
+Inspection statuses 0–2 mean Normal, Needs attention, and Out of service. Handover statuses 0–2 mean Complete, In progress, and Blocked. The optional timestamp uses a local civil time in `YYYY-MM-DDTHH:mm` with no zone offset. The GSTP byte cap includes the prefix, JSON and timestamp. The console validates the record schema after GSTP integrity verification and before it acknowledges. Older Phase 2 consoles can still receive these payloads as text.

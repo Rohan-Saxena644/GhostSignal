@@ -40,6 +40,8 @@ export class Modem {
     parameters.payloadLength = -1;
     parameters.sampleRateInp = sampleRate;
     parameters.sampleRateOut = MODEM_SAMPLE_RATE;
+    // Require greater spectral contrast so data tones do not look like end markers.
+    parameters.soundMarkerThreshold = 10;
     parameters.sampleFormatInp = module.SampleFormat.GGWAVE_SAMPLE_FORMAT_F32;
     parameters.sampleFormatOut = module.SampleFormat.GGWAVE_SAMPLE_FORMAT_F32;
     const instance = module.init(parameters);
@@ -90,12 +92,43 @@ export class Modem {
   }
 }
 
-export async function loopback(message: string, profile: Profile) {
+export async function encodeBurst(frames: readonly string[], profile: Profile, signal: AbortSignal) {
+  if (!frames.length) throw new Error("No modem frames to encode.");
+  signal.throwIfAborted();
+  const modem = new Modem(await loadModem());
+  let chunks: Float32Array<ArrayBuffer>[];
+  try {
+    signal.throwIfAborted();
+    chunks = frames.map((frame) => modem.encode(frame, profile));
+  } finally {
+    modem.close();
+  }
+  const gap = MODEM_SAMPLE_RATE / 4;
+  const samples = new Float32Array(chunks.reduce((total, pcm) => total + pcm.length, (chunks.length - 1) * gap));
+  let offset = 0;
+  for (const pcm of chunks) {
+    samples.set(pcm, offset);
+    offset += pcm.length + gap;
+  }
+  return samples;
+}
+
+export async function loopback(
+  message: string,
+  profile: Profile,
+  options?: {
+    processSamples(samples: Float32Array): void;
+    signal: AbortSignal;
+  },
+) {
+  options?.signal.throwIfAborted();
   const module = await loadModem();
+  options?.signal.throwIfAborted();
   const encoder = new Modem(module);
   let decoder: Modem | undefined;
   try {
     const samples = encoder.encode(message, profile);
+    options?.processSamples(samples);
     decoder = new Modem(module);
     const silence = new Float32Array(1024);
     const decoded: string[] = [];
@@ -105,6 +138,10 @@ export async function loopback(message: string, profile: Profile) {
     };
     for (let i = 0; i < 4; i++) feed(silence);
     for (let offset = 0; offset < samples.length; offset += 1024) {
+      if (options && offset % 32768 === 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        options.signal.throwIfAborted();
+      }
       feed(samples.subarray(offset, offset + 1024));
     }
     for (let i = 0; i < 12; i++) feed(silence);

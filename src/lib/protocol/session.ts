@@ -88,7 +88,7 @@ export function receiveTransfers(
   link: Link,
   signal: AbortSignal,
   onReception: (reception: Reception) => void,
-  onAck: (playing: boolean) => void,
+  onAck: (playing: boolean, id: string) => void,
 ) {
   return new Promise<void>((_resolve, reject) => {
     signal.throwIfAborted();
@@ -108,9 +108,9 @@ export function receiveTransfers(
         acknowledging = true;
         try {
           await delay(TURNAROUND_MS, signal);
-          onAck(true);
+          onAck(true, event.id);
           await link.play([event.ack], signal);
-          onAck(false);
+          onAck(false, event.id);
         } finally {
           acknowledging = false;
         }
