@@ -1,5 +1,11 @@
 # Kiroween submission draft
 
+## Submit on a short timeline
+
+1. Open the verified GitHub Pages URL in a signed-out browser and copy it for Devpost. [Deployment guide](DEPLOYMENT.md)
+2. Upload the 65-second `release/ghostsignal-kiroween-final.webm` to YouTube as **Public**. It shows the live app, offline test, and Kiro regression.
+3. Enter the live app, public GitHub repository and public YouTube URLs in Devpost. Select **Resurrection** and use the description, judging instructions, and Kiro write-up below.
+
 ## Title and category
 
 **GhostSignal** · **Resurrection**
@@ -22,23 +28,19 @@ Open the HTTPS app. For a single-device software demo, choose **Operational hand
 
 The recorded software evidence includes verified offline reload, a real ggwave handover WAV round trip, IndexedDB persistence, and 16 matching cases in the fixed PCM diagnostics matrix. Add measured physical outcomes only after running those trials.
 
-## Demo edit
+## How we used Kiro
 
-The local `release/ghostsignal-software-demo.webm` clip shows actual Firefox captures of the production app, with captions identifying the WAV and software tests. Use it as the software segment of the final demo.
+We gave Kiro CLI 3.8.1 the offline-product spec, service-worker source, and existing test fixture. Kiro generated a regression test for a missing asset during an update. It verifies that the failed install leaves the previous release's cached shell available. We reviewed the test, ran the five native product checks, and confirmed the regression detects a worker that swallows the install error in an isolated copy. [Kiro handoff](KIRO_USAGE.md)
 
-| Time | Footage |
-| --- | --- |
-| 0:00–0:10 | Introduce the acoustic modem and why GhostSignal uses it. |
-| 0:10–1:20 | Film both devices. Show cache readiness, disable connectivity, start the receiver, and send a short GSTP message. Keep the verified receiver record and the sender's matching ACK visible. Use only a successful measured take and label any speed changes. |
-| 1:20–2:03 | Add the software clip showing structured messages, WAV export and import, offline reload, receipts and diagnostics. |
-| 2:03–2:25 | Describe the actual Kiro task, how it changed the project and what the subsequent check showed. |
+## Demo video
+
+The local `release/ghostsignal-kiroween-final.webm` includes Firefox captures of the deployed app, offline reload, and the Kiro-generated assertions and observed test output. The `.srt` file contains the caption text and timings. For an extended edit, add observed two-device footage and keep the total under three minutes.
 
 ## Fill in before submission
 
 - Live app HTTPS URL verified from a signed-out browser.
 - Public GitHub repository URL with the open-source license and visible root `.kiro`.
 - Public YouTube link to the final demo under three minutes.
-- Kiro write-up based on actual work, including the task, features used, resulting changes and observed verification. Use the [Kiro handoff](KIRO_USAGE.md) to record this.
-- Physical results and footage from the trials actually run.
+- Physical results and footage for any over-the-air trial described in the submission.
 
 The published cutoff is December 4, 2026 at 2:00 p.m. Pacific time, which is December 5 at 3:30 a.m. IST. [Official Kiroween rules](https://kiroween.devpost.com/rules)
